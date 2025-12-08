@@ -1,0 +1,36 @@
+parameters:
+  - name: workspace 
+    type: string
+    default: ''
+
+  - name: subscription
+    type: string
+    default: ''
+  
+  - name: ProjectName
+    type: string
+    default: ''
+
+  - name: RepositoryName
+    type: string
+    default: ''
+
+resources:
+  repositories:
+    - repository: Terraform-Manifest
+      type: git
+      name: MI Legacy (Lift and shift)/Terraform-Manifest
+
+steps:
+- checkout: self
+- checkout: Terraform-Manifest
+- task: Bash@3
+  inputs:
+    targetType: 'inline'
+    script: |
+      cd $(Build.SourcesDirectory)/Terraform-Variables
+      ln -s ../Terraform-Manifest/providers.tf providers.tf
+      ln -s ../Terraform-Manifest/variables.tf variables.tf
+      echo $(Build.SourcesDirectory)
+      terraform init
+      terraform plan -out $(Build.SourcesDirectory)/terraformplan.txt

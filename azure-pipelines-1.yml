@@ -1,0 +1,13 @@
+trigger: none
+pool:
+  name: Self-Hosted Linux Ansible West Europe
+
+steps:
+- task: publishPipelineArtifact@1
+  inputs:
+    targetPath: '$(Build.SourcesDirectory)'
+    artifactName: 'Terraform-Manifest'
+    publishLocation: 'pipeline'
+
+
+

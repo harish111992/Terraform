@@ -1,22 +1,35 @@
-trigger:
-- none
+parameters:
+  - name: workspace 
+    type: string
+    default: ''
 
-pool:
-  name: Self-Hosted Linux Ansible West Europe
+  - name: subscription
+    type: string
+    default: ''
+  
+  - name: ProjectName
+    type: string
+    default: ''
+
+  - name: RepositoryName
+    type: string
+    default: ''
+
+resources:
+  repositories:
+    - repository: Terraform-Manifest
+      type: git
+      name: MI Legacy (Lift and shift)/Terraform-Manifest
 
 steps:
-- task: ArchiveFiles@2
-  displayName: 'Archiving Terraform Modules'
-  inputs:
-    rootFolderOrFile: '$(Build.Repository.LocalPath)'
-    includeRootFolder: false
-    archiveType: 'zip'
-    archiveFile: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
-    replaceExistingArchive: true
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    ArtifactName: 'drop'
-    publishLocation: 'Container'
-
-
+- checkout: self
+#- task: Bash@3
+#  inputs:
+#    targetType: 'inline'
+#   script: |
+#      cd $(Build.SourcesDirectory)/Terraform-Variables
+#     ln -s ../Terraform-Manifest/providers.tf providers.tf
+#     ln -s ../Terraform-Manifest/variables.tf variables.tf
+#      echo $(Build.SourcesDirectory)
+#      terraform init
+#     terraform plan -out $(Build.SourcesDirectory)/terraformplan.txt

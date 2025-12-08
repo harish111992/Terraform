@@ -1,11 +1,11 @@
 variable "sbx_subscription_id" {
-    default = "*************"
+    default = ""
 }
 //variable "prod_subscription_id" {}
 variable "client_id" {
-    default = "*************"
+    default = ""
     }
 //variable "client_secret" {}
 variable "tenant_id" {
-    default = "*************"
+    default = ""
 }
