@@ -1,38 +1,57 @@
-resource "azurerm_resource_group" "ResourceGroup" {
-  name     = "${var.ResourceGroup}"
-  location = "${var.Location}"
+// VM RG NAME if Already created
+data "azurerm_resource_group" "RG_NAME" {
+  name = "var.RG_NAME"
 }
 
-resource "azurerm_virtual_network" "Vnet1" {
-  name                = "${var.vnet_name}"
-  address_space       = ["${var.Vnet_address}"]
-  location            = azurerm_resource_group.ResourceGroup.location
-  resource_group_name = azurerm_resource_group.ResourceGroup.name
+output "ResourceGroup_id" {
+  value = data.azurerm_resource_group.example.id
 }
 
-resource "azurerm_subnet" "Subnet1" {
-  name                 = "${var.snet_name}"
-  resource_group_name  = azurerm_resource_group.example.name
-  virtual_network_name = azurerm_virtual_network.Vnet1.name
-  address_prefixes     = ["${var.subnet_address}"]
+// Virtual Network 
+data "azurerm_virtual_network" "VNET_NAME" {
+  name                = var.VNET_NAME
+  resource_group_name = var.VNET_RG
 }
 
+output "virtual_network_id" {
+  value = data.azurerm_virtual_network.example.id
+}
+// Subnet
+data "azurerm_subnet" "SUBNET" {
+  name                 = var.SUBNET_NAME
+  virtual_network_name = var.VNET_NAME
+  resource_group_name  = var.VNET_RG
+}
+
+output "subnet_id" {
+  value = data.azurerm_subnet.SUBNET.id
+}
+// NSG
+data "azurerm_network_security_group" "NSG" {
+  name                = var.NSG_NAME
+  resource_group_name = azurerm_resource_group.NSG.name
+}
+
+output "location" {
+  value = data.azurerm_network_security_group.example.location
+}
+// Azure Netwrok Interface
 resource "azurerm_network_interface" "NIC" {
-  name                = "${var.NIC}-nic01"
-  location            = azurerm_resource_group.ResourceGroup.location
-  resource_group_name = azurerm_resource_group.ResourceGroup.name
+  name                = "example-nic"
+  location            = azurerm_resource_group.example.location
+  resource_group_name = azurerm_resource_group.example.name
 
   ip_configuration {
-    name                          = "${var}-ip01"
-    subnet_id                     = azurerm_subnet.Subnet1.id
+    name                          = "internal"
+    subnet_id                     = azurerm_subnet.example.id
     private_ip_address_allocation = "Dynamic"
   }
 }
-
-resource "azurerm_linux_virtual_machine" "example" {
-  name                = "example-machine"
-  resource_group_name = azurerm_resource_group.example.name
-  location            = azurerm_resource_group.example.location
+// Linux VM Creation
+resource "azurerm_linux_virtual_machine" "LINUX_VM" {
+  name                = var.VM_NAME
+  resource_group_name = data.azurerm_resource_group.RG_NAME.name
+  location            = data.azurerm_resource_group.RG_NAME.location
   size                = "Standard_F2"
   admin_username      = "adminuser"
   network_interface_ids = [
