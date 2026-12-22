@@ -37,6 +37,34 @@ Modifying the tags of a resource group (RG) externally (i.e., outside of Terrafo
 15. If you change the Owner tag in the .tf file (e.g., to Owner = "Admin"), Terraform will ignore that change too — because all tag changes are being ignored.
     
     <img width="386" height="175" alt="tags" src="https://github.com/user-attachments/assets/f73f54e8-12ca-4f93-9b03-5ef4f4b9ec0b" />
+# Architecture
+Repository
+│
+├── azure-pipelines.yml
+│
+├── terraform/
+│   ├── common/
+│   │   ├── providers.tf
+│   │   └── backend.tf
+│   │
+│   ├── ResourceGroup/
+│   │   ├── main.tf
+│   │   └── vars.tf
+│   │
+│   └── parameters/
+│       ├── dev.tfvars
+│       ├── uat.tfvars
+│       └── prd.tfvars
+│
+└── yaml-templates/
+    └── deploy-terraform-pipeline.template.yml
+
+terraform-workspace/
+├── providers.tf
+├── backend.tf
+├── main.tf
+├── vars.tf
+└── prd.tfvars
 
     
 
